@@ -1,5 +1,14 @@
 /* Public Jarvis demo: deterministic, isolated fixtures; no real assistant or account access. */
 (() => {
+  const realFetch = window.fetch.bind(window);
+  // Deterministic demo defaults: no microphone follow-up, no wake word, no
+  // restored timers from an earlier visit. Voice stays opt-out and is persisted.
+  try {
+    localStorage.setItem('jarvis.convo', 'false');
+    localStorage.setItem('jarvis.hands', 'false');
+    if (localStorage.getItem('jarvis.voice') === null) localStorage.setItem('jarvis.voice', 'true');
+    localStorage.removeItem('jarvis.timers');
+  } catch { }
   const SONGS = [
     { id: 'synthetic-signal', title: 'Synthetic Signal', artist: 'Demo Composer', album: 'Generated Examples', albumId: 'example-cover' },
     { id: 'synthetic-rhythm', title: 'Synthetic Rhythm', artist: 'Demo Ensemble', album: 'Generated Examples', albumId: 'example-cover' }
@@ -11,7 +20,19 @@
     const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
     if (/help|what can you|features|capabilities/.test(q)) {
       return {...base, say:'This is an isolated demonstration of Jarvis’s conversation and integration patterns. Choose a suggested command or try a timer.',
-        cards:[{type:'help',groups:{'Interface patterns':['Tap the reactor for a guided example','Type a command for a local demo response'],'System patterns':['Server health cards','Morning briefings','Timers and scheduled summaries'],'Media patterns':['Generate a sample track','Browse a sample listening history'],'Privacy & trust':['Voice processing happens offline in the real application','This demo never receives your microphone or accounts']}}]};
+        cards:[{type:'help',groups:{
+          'Conversation':[
+            {help:'Typed prompts and deterministic replies',example:'server status'},
+            {help:'A guided example from the reactor',example:'good morning'}],
+          'System awareness':[
+            {help:'Structured service-health cards',example:'server health'},
+            {help:'Timers that run only in this tab',example:'set a timer for 15 seconds'}],
+          'Media':[
+            {help:'A generated audio sample with a local player',example:'play a sample song'},
+            {help:'A synthetic listening history',example:'what did I listen to'}],
+          'Privacy & trust':[
+            {help:'The real application keeps speech processing offline'},
+            {help:'This demo never receives a microphone or an account'}]}}]};
     }
     if (/server|health|apps|status|working/.test(q)) {
       return {...base,say:'Here is a synthetic health overview—not a live report from my server.',
@@ -41,6 +62,8 @@
     if (/^https?:/i.test(path)) return json({detail:'The demo adapter does not call external services'},418);
     const url=new URL(path,location.origin), route=url.pathname;
     const pause=450+Math.random()*550;
+    if (route.startsWith('/api/stream/')) return realFetch('/static/audio/synthetic-signal.wav');
+    if (route.startsWith('/api/cover/')) return realFetch('/static/example-cover.svg');
     if (route==='/api/me') return json({demo:true,actor:'Example visitor'});
     if (route==='/api/login') return json({ok:true});
     if (route==='/api/ears') return json({ready:true,engine:'Synthetic demo · no audio transcription'});

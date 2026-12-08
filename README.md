@@ -13,12 +13,13 @@ Jarvis combines a FastAPI “brain,” a local speech service, optional model-pr
 Open the hosted demo and try:
 
 - **What can Jarvis do?** — the capability overview
-- **Server status** — a synthetic self-hosted health report
-- **Good morning** — a sample briefing and schedule cards
-- **Play a sample song** — a generated audio file and example cover
-- **Set a timer for 15 seconds** — a locally running browser timer
+- **Server health** — a synthetic self-hosted status report
+- **Morning briefing** — a sample briefing and schedule cards
+- **Play example audio** — a generated audio file and example cover
+- **Timer demo** — a locally running browser timer
+- **Ask for a private integration** — the privacy boundary in action
 - **Tap the reactor** — a guided morning example
-- **The settings button** — the demo’s data-flow and privacy boundaries
+- **The information button** — the demo’s data-flow and privacy boundaries
 
 The voice toggle uses your browser’s available speech synthesis when supported. The current public demo **does not record your microphone**, run a live language model, inspect your devices, reach a vault, or execute account actions.
 

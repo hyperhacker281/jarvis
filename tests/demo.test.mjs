@@ -28,8 +28,19 @@ const ask=async(text)=>{await page.locator('#q').fill(text);await page.locator('
 
 test('shows the reactor and a clear isolated demo notice',async()=>{
  assert.equal(await page.title(),'Jarvis');
- const text=await page.locator('body').innerText();assert.match(text,/Interactive feature demo/);assert.match(text,/Synthetic examples only/);assert.match(text,/Tap for a guided example/i);
+ const text=await page.locator('body').innerText();assert.match(text,/Interactive demo/i);assert.match(text,/Synthetic data only/i);assert.match(text,/No microphone, account, model or private service/i);assert.match(text,/Tap the reactor to talk/i);
+ assert.equal(await page.locator('#cards > *').count(),0,'The response panel starts empty');
  await page.screenshot({path:path.join(art,'demo-preview.png'),fullPage:true});
+});
+
+test('repeated commands replace the previous response instead of stacking',async()=>{
+ await page.getByRole('button',{name:'Server health'}).click();
+ await page.waitForFunction(()=>document.querySelector('#cards').innerText.toLowerCase().includes('illustrative self-hosted system'));
+ await page.getByRole('button',{name:'Server health'}).click();
+ await page.waitForFunction(()=>document.querySelector('#cards').innerText.toLowerCase().includes('illustrative self-hosted system'));
+ assert.equal(await page.locator('#cards .card').count(),1,'Only the current response should be visible');
+ assert.equal(await page.locator('#cards').innerText().then(t=>t.toLowerCase().split('illustrative self-hosted system').length-1),1,'The status card must not be duplicated');
+ assert.equal(await page.locator('.cmd').count(),6);
 });
 
 test('renders synthetic service-health cards from a typed question',async()=>{
