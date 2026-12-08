@@ -18,11 +18,14 @@ Open the hosted demo and try:
 - **Play example audio** — a generated audio file and example cover
 - **Timer demo** — a locally running browser timer
 - **Create a sample résumé** — generate a role-matched, downloadable HTML résumé from a synthetic profile; choose **Laptop** or **Phone** in the device walkthrough to replay the hand-off
+- **Live meeting translation** — choose Teams, Zoom, Meet or a WhatsApp call and German, English or Hindi; watch the ask card, far-side captions with the original line above the translation, two suggested replies per line with their meanings, pause/stop, and the same moment on a phone
 - **Ask for a private integration** — the privacy boundary in action
 - **Tap the reactor** — a guided morning example
 - **The information button** — the demo’s data-flow and privacy boundaries
 
 The voice toggle uses your browser’s available speech synthesis when supported. The current public demo **does not record your microphone**, run a live language model, inspect your devices, reach a vault, or execute account actions.
+
+The meeting-translation walkthrough is scripted end to end. It demonstrates the real product’s flow — the “Translate this meeting?” card, far-side-only listening, captions hidden from screen sharing, original line plus translation, suggested replies with meanings, and the phone call overlay — without opening a call, a microphone or a translation service.
 
 > **Demo ≠ production backend.** All demo answers and records are deterministic examples. The goal is to make the product experience understandable without giving a stranger access to the private assistant.
 

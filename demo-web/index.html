@@ -268,7 +268,7 @@ dialog::backdrop{background:rgba(2,5,10,.7);backdrop-filter:blur(5px)}
   *{animation-duration:.001ms!important;transition-duration:.001ms!important}
   html{scroll-behavior:auto}
 }
-</style><link rel="stylesheet" href="/static/demo-devices.css"></head><body>
+</style><link rel="stylesheet" href="/static/demo-devices.css"><link rel="stylesheet" href="/static/demo-translate.css"></head><body>
 <div id="login" class="hide">
   <h1 style="text-align:center;letter-spacing:.4em;color:var(--cy);font-weight:500">JARVIS</h1>
   <input id="lu" placeholder="Username" autocomplete="username"><input id="lp" type="password" placeholder="Password" autocomplete="current-password">
@@ -303,6 +303,7 @@ dialog::backdrop{background:rgba(2,5,10,.7);backdrop-filter:blur(5px)}
           <p class="lede">Jarvis turns speech and typed commands into answers, service checks, timers and media controls — while the assistant, its memory and its integrations stay on hardware you control.</p>
           <ul class="badges">
             <li>Offline speech components</li>
+            <li>Live call translation</li>
             <li>No account required</li>
             <li>Bring your own models</li>
           </ul>
@@ -381,6 +382,138 @@ dialog::backdrop{background:rgba(2,5,10,.7);backdrop-filter:blur(5px)}
           <div class="device-base" aria-hidden="true"></div>
         </div>
       </section>
+
+      <section class="translate-demo" id="translate-demo" aria-labelledby="translate-title">
+        <div class="translate-copy">
+          <span class="device-kicker">Meeting translate · Windows + Android</span>
+          <h2 id="translate-title">Their words, translated. Your answer, ready.</h2>
+          <p>When a Teams, Zoom or Meet call starts, Jarvis listens to the other side — never your microphone — and paints translated captions over the app. After each line, two replies arrive in the language being spoken, with what they mean in yours.</p>
+          <ul class="translate-points">
+            <li>Far-side audio only</li>
+            <li>Captions hidden from screen sharing</li>
+            <li>Speech and translation stay on your devices</li>
+          </ul>
+          <div class="translate-fields">
+            <label class="tr-field"><span>Meeting</span>
+              <select id="tr-app">
+                <option>Microsoft Teams</option>
+                <option>Zoom</option>
+                <option>Google Meet</option>
+                <option>WhatsApp call</option>
+              </select>
+            </label>
+            <label class="tr-field"><span>Translate</span>
+              <select id="tr-pair">
+                <option value="de-en">German → English</option>
+                <option value="en-de">English → German</option>
+                <option value="hi-en">Hindi → English</option>
+                <option value="auto-en">Auto-detect (de/en/hi) → English</option>
+              </select>
+            </label>
+          </div>
+          <div class="device-tabs" role="group" aria-label="Choose a screen">
+            <button type="button" class="is-active" data-tr-screen="laptop" aria-pressed="true">Windows</button>
+            <button type="button" data-tr-screen="phone" aria-pressed="false">Phone</button>
+          </div>
+          <button type="button" class="device-run" id="tr-run">Start translating <span aria-hidden="true">▶</span></button>
+          <p class="device-footnote">Everything here is a scripted, synthetic conversation. No microphone, call, account or translation service is used — the captions and suggested replies run on local timers in this tab.</p>
+        </div>
+
+        <div class="tr-stage" id="tr-stage">
+          <div class="tr-laptop" id="tr-laptop">
+            <div class="tr-window">
+              <div class="tr-titlebar">
+                <span class="tr-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="tr-win-title" id="tr-win-title">Microsoft Teams — Weekly delivery sync</span>
+                <span class="tr-rec"><i></i>Live <span id="tr-meet-time">12:04</span></span>
+              </div>
+              <div class="tr-meeting">
+                <div class="tr-grid" aria-hidden="true">
+                  <div class="tr-part is-speaking"><span class="tr-av">LH</span><b>Lena Hoffmann</b><small>speaking</small></div>
+                  <div class="tr-part"><span class="tr-av">MS</span><b>Markus Schneider</b><small>muted</small></div>
+                  <div class="tr-part"><span class="tr-av you">AM</span><b>Alex Morgan</b><small>you · muted</small></div>
+                </div>
+                <div class="tr-toolbar" aria-hidden="true">
+                  <span class="tr-tool">🎙</span><span class="tr-tool">📷</span><span class="tr-tool">🖥</span><span class="tr-tool">⋯</span><span class="tr-tool end">✕</span>
+                </div>
+
+                <div class="tr-ask" id="tr-ask-lap" role="group" aria-label="Translate this meeting?">
+                  <strong>Translate this meeting?</strong>
+                  <span id="tr-ask-sub-lap">Microsoft Teams · German → English<br>Captions are hidden from screen sharing</span>
+                  <div class="tr-ask-btns"><button type="button" data-tr-yes>Yes</button><button type="button" data-tr-no>No</button></div>
+                </div>
+
+                <div class="tr-cap" id="tr-cap-lap" hidden>
+                  <div class="tr-cap-head">
+                    <span class="tr-mini"><i></i>Jarvis</span>
+                    <em id="tr-cap-status-lap">Listening to Microsoft Teams · German → English</em>
+                    <span class="tr-cap-btns"><button type="button" data-tr-pause aria-label="Pause translation">⏸</button><button type="button" data-tr-stop aria-label="Stop translation">✕</button></span>
+                  </div>
+                  <div class="tr-cap-lines" id="tr-cap-lines-lap" aria-live="off"></div>
+                </div>
+
+                <div class="tr-note" id="tr-note-lap" hidden></div>
+              </div>
+            </div>
+
+            <aside class="tr-assist" id="tr-assist" hidden aria-label="Meeting assistant">
+              <div class="tr-assist-head">
+                <span><i></i>Meeting assistant</span>
+                <span class="tr-assist-btns"><button type="button" data-tr-pause aria-label="Pause suggested replies">⏸</button></span>
+              </div>
+              <div class="tr-assist-state" id="tr-assist-state">Live · suggestions after each line</div>
+              <div class="tr-assist-body" id="tr-assist-body"></div>
+              <div class="tr-assist-foot">Illustrative replies · generated in this tab</div>
+            </aside>
+            <div class="tr-base" aria-hidden="true"></div>
+          </div>
+
+          <div class="tr-phone" id="tr-phone" hidden>
+            <div class="tr-phone-screen">
+              <div class="tr-phone-status" aria-hidden="true"><span>9:41</span><span>5G ▮▮▮</span></div>
+              <div class="tr-call">
+                <span class="tr-call-avatar" id="tr-call-avatar">LH</span>
+                <b id="tr-call-name">Lena Hoffmann</b>
+                <span class="tr-call-sub">Weekly delivery sync</span>
+                <span id="tr-call-state">Incoming call</span>
+                <span class="tr-call-time" id="tr-call-time" hidden>00:00</span>
+                <div class="tr-call-accept" id="tr-call-accept">
+                  <button type="button" class="tr-decline" data-tr-decline><span>✕</span>Decline</button>
+                  <button type="button" class="tr-accept" data-tr-accept><span>✆</span>Accept</button>
+                </div>
+              </div>
+
+              <div class="tr-overlays">
+                <div class="tr-sug-phone" id="tr-sug-phone" hidden>
+                  <div class="tr-sug-head"><span>Suggested replies</span><span class="tr-sug-btns"><button type="button" data-tr-pause aria-label="Pause suggested replies">⏸</button><button type="button" data-tr-stop aria-label="Stop translation">✕</button></span></div>
+                  <div class="tr-sug-body" id="tr-sug-body"></div>
+                </div>
+                <div class="tr-cap-phone" id="tr-cap-phone" hidden>
+                  <div class="tr-cap-head">
+                    <span class="tr-mini"><i></i>Jarvis</span>
+                    <em id="tr-cap-status-phone">German → English</em>
+                    <span class="tr-cap-btns"><button type="button" data-tr-pause aria-label="Pause translation">⏸</button></span>
+                  </div>
+                  <div class="tr-cap-lines" id="tr-cap-lines-phone"></div>
+                </div>
+              </div>
+
+              <div class="tr-ask tr-ask-phone" id="tr-ask-phone" role="group" aria-label="Translate this call?" hidden>
+                <strong>Translate this call?</strong>
+                <span id="tr-ask-sub-phone">German → English · on this phone</span>
+                <div class="tr-ask-btns"><button type="button" data-tr-yes>Yes</button><button type="button" data-tr-no>No</button></div>
+              </div>
+
+              <div class="tr-note tr-note-phone" id="tr-note-phone" hidden></div>
+
+              <div class="tr-callbar" id="tr-callbar" hidden aria-hidden="true">
+                <span class="tr-callbtn">🎙</span><span class="tr-callbtn">🔊</span><span class="tr-callbtn end">✕</span>
+              </div>
+              <div class="tr-homebar" aria-hidden="true"></div>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
 
     <div id="bar">
@@ -400,7 +533,7 @@ dialog::backdrop{background:rgba(2,5,10,.7);backdrop-filter:blur(5px)}
     <h2 id="about-title">What this demo is</h2>
     <p class="sub">A faithful, isolated shell around Jarvis's real client patterns. Every value you see is fabricated, and every response is produced locally in your browser.</p>
     <div class="item"><div class="num">1</div><div><b>Production architecture</b><span>A FastAPI brain, offline speech components, native clients and optional model providers. The repository documents how the pieces fit together.</span></div></div>
-    <div class="item"><div class="num">2</div><div><b>What runs here</b><span>A static page, the original reactor canvas, local fixture responses, generated audio, and the browser's own speech synthesis when you enable voice.</span></div></div>
+    <div class="item"><div class="num">2</div><div><b>What runs here</b><span>A static page, the original reactor canvas, local fixture responses, a scripted meeting-translation walkthrough with suggested replies, generated audio, and the browser's own speech synthesis when you enable voice.</span></div></div>
     <div class="item"><div class="num">3</div><div><b>What is deliberately absent</b><span>Microphone capture, secrets, account sessions, private network hosts, vault records, device actions and calls to any external API.</span></div></div>
     <div class="item"><div class="num">4</div><div><b>Try it safely</b><span>Choose a command, watch the response cards, and use the voice toggle to hear browser-generated speech. Nothing is stored or sent.</span></div></div>
   </div>
@@ -411,4 +544,5 @@ dialog::backdrop{background:rgba(2,5,10,.7);backdrop-filter:blur(5px)}
 <script src="/static/jarvis.js"></script>
 <script src="/static/demo-bindings.js"></script>
 <script src="/static/demo-devices.js"></script>
+<script src="/static/demo-translate.js"></script>
 </body></html>

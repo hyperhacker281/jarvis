@@ -98,6 +98,71 @@ test('plays the resume hand-off on both laptop and phone screens',async()=>{
  assert.ok(overflow<=1,`Layout overflows by ${overflow}px`);
 });
 
+test('translates a scripted meeting and suggests replies on both screens',async()=>{
+ await page.locator('[data-tr-screen="phone"]').click();
+ await page.locator('#tr-call-accept').waitFor({state:'visible'});
+ assert.match(await page.locator('#tr-call-state').innerText(),/Incoming call/i);
+ await page.screenshot({path:path.join(art,'demo-translate-incoming.png'),fullPage:true});
+ await page.locator('[data-tr-screen="laptop"]').click();
+ await page.locator('#tr-run').click();
+ await page.locator('#tr-ask-lap').waitFor({state:'visible'});
+ assert.match(await page.locator('#tr-ask-lap').innerText(),/Translate this meeting\?/);
+ assert.match(await page.locator('#tr-ask-sub-lap').innerText(),/Captions are hidden from screen sharing/);
+ await page.locator('#tr-ask-lap [data-tr-yes]').click();
+ await page.waitForFunction(()=>document.querySelector('#tr-cap-lines-lap').innerText.includes('Good afternoon'));
+ const firstLine=await page.locator('#tr-cap-lines-lap .tr-line').first().innerText();
+ assert.match(firstLine,/Guten Tag zusammen/,'The original line stays visible above the translation');
+ assert.match(firstLine,/Good afternoon/);
+ await page.waitForFunction(()=>document.querySelector('#tr-assist-body').innerText.includes('Ja, Freitag passt mir gut'),null,{timeout:20000});
+ assert.match(await page.locator('#tr-assist-body').innerText(),/You could say · German/i);
+ assert.match(await page.locator('#tr-assist-body').innerText(),/Friday works well for me/,'Each suggestion carries its meaning');
+ assert.match(await page.locator('#tr-cap-status-lap').innerText(),/Listening to Microsoft Teams · German → English/i);
+ await page.screenshot({path:path.join(art,'demo-translate-laptop.png'),fullPage:true});
+
+ const before=await page.locator('#tr-cap-lines-lap').innerText();
+ await page.locator('#tr-cap-lap [data-tr-pause]').click();
+ await page.waitForTimeout(1500);
+ assert.equal(await page.locator('#tr-cap-lines-lap').innerText(),before,'Pause freezes the translation');
+ await page.locator('#tr-cap-lap [data-tr-pause]').click();
+
+ await page.locator('[data-tr-screen="phone"]').click();
+ assert.equal(await page.locator('#tr-phone').isVisible(),true);
+ assert.match(await page.locator('#tr-call-state').innerText(),/Connected/i);
+ await page.locator('#tr-cap-phone').waitFor({state:'visible'});
+ await page.locator('#tr-sug-phone').waitFor({state:'visible'});
+ assert.match(await page.locator('#tr-cap-lines-phone').innerText(),/Guten Tag zusammen|Charge|Freitag/);
+ await page.screenshot({path:path.join(art,'demo-translate-phone.png'),fullPage:true});
+ await page.locator('#tr-phone').screenshot({path:path.join(art,'demo-translate-phone-closeup.png')});
+ const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
+ assert.ok(overflow<=1,`Layout overflows by ${overflow}px`);
+});
+
+test('translation can be declined, stopped and replayed',async()=>{
+ await page.locator('[data-tr-screen="laptop"]').click();
+ await page.locator('#tr-run').click();
+ await page.locator('#tr-ask-lap').waitFor({state:'visible'});
+ await page.locator('#tr-ask-lap [data-tr-no]').click();
+ assert.match(await page.locator('#tr-note-lap').innerText(),/Translation is off · the call continues/);
+ assert.equal(await page.locator('#tr-cap-lap').isVisible(),false);
+
+ await page.locator('#tr-run').click();
+ await page.locator('#tr-ask-lap [data-tr-yes]').click();
+ await page.waitForFunction(()=>document.querySelector('#tr-cap-lines-lap').innerText.includes('Good afternoon'));
+ await page.locator('#tr-cap-lap [data-tr-stop]').click();
+ assert.match(await page.locator('#tr-note-lap').innerText(),/Translation stopped · the call is still running/);
+ assert.equal(await page.locator('#tr-cap-lap').isVisible(),false);
+
+ await page.selectOption('#tr-pair','hi-en');
+ assert.match(await page.locator('#tr-run').innerText(),/Start translating/);
+ await page.locator('#tr-run').click();
+ await page.locator('#tr-ask-lap').waitFor({state:'visible'});
+ assert.match(await page.locator('#tr-ask-sub-lap').innerText(),/Hindi → English/);
+ await page.locator('#tr-ask-lap [data-tr-yes]').click();
+ await page.waitForFunction(()=>document.querySelector('#tr-cap-lines-lap').innerText.includes('नमस्ते'));
+ await page.locator('#tr-cap-lap [data-tr-stop]').click();
+ await page.selectOption('#tr-pair','de-en');
+});
+
 test('sensitive integrations remain disabled',async()=>{
  await ask('read my email');await page.waitForFunction(()=>document.querySelector('#say').textContent.includes('Real accounts, devices, messages, locations and credentials are intentionally excluded'));
  assert.deepEqual(errors,[]);

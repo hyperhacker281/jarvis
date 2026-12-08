@@ -11,6 +11,7 @@ This branch presents Jarvis's interface and product patterns without connecting 
 - Optional text-to-speech supplied by the visitor's browser
 - An interactive laptop/phone hand-off for **create resume for this job**
 - A role-matched résumé with a real, locally generated HTML download
+- A scripted **live meeting translation** walkthrough for Teams/Zoom/Meet/WhatsApp calls in German, English and Hindi: ask card, far-side captions with the original line above the translation, pause/stop, two suggested replies per line with meanings, capture-hidden overlay, and the phone call view
 
 ## What is deliberately absent
 
