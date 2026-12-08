@@ -14,7 +14,7 @@ const server=http.createServer((req,res)=>{
 });
 let page,browser,origin;const errors=[];
 before(async()=>{
- await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));origin=`http://127.0.0.1:${server.address().port}`;browser=await chromium.launch();page=await browser.newPage({viewport:{width:1440,height:1000}});page.on('pageerror',error=>errors.push(error.message));
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));origin=`http://127.0.0.1:${server.address().port}`;browser=await chromium.launch(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE?{executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE}:{});page=await browser.newPage({viewport:{width:1440,height:1000}});page.on('pageerror',error=>errors.push(error.message));
  await page.route('**/*',async route=>{
   const url=route.request().url();
   if(url.startsWith('data:')||url.startsWith('blob:')||url.startsWith(origin))return route.continue();
@@ -40,7 +40,7 @@ test('repeated commands replace the previous response instead of stacking',async
  await page.waitForFunction(()=>document.querySelector('#cards').innerText.toLowerCase().includes('illustrative self-hosted system'));
  assert.equal(await page.locator('#cards .card').count(),1,'Only the current response should be visible');
  assert.equal(await page.locator('#cards').innerText().then(t=>t.toLowerCase().split('illustrative self-hosted system').length-1),1,'The status card must not be duplicated');
- assert.equal(await page.locator('.cmd').count(),6);
+ assert.equal(await page.locator('.cmd').count(),7);
 });
 
 test('renders synthetic service-health cards from a typed question',async()=>{
@@ -62,6 +62,40 @@ test('plays generated audio and renders its example cover only',async()=>{
  await page.waitForFunction(()=>!document.querySelector('#mini').classList.contains('hide'));
  assert.equal(await page.locator('#mini img').getAttribute('src'),'/api/cover/example-cover');
  await page.screenshot({path:path.join(art,'demo-player.png'),fullPage:true});
+});
+
+test('creates a synthetic resume once and downloads editable HTML',async()=>{
+ await page.getByRole('button',{name:'Create a sample résumé'}).click();
+ await page.locator('#cards .resume-card').waitFor();
+ assert.equal(await page.locator('#cards .card').count(),2,'The workflow and resume should each render once');
+ assert.match(await page.locator('#cards .resume-card').innerText(),/Alex Morgan/);
+ assert.match(await page.locator('#cards .resume-card').innerText(),/TypeScript/);
+ await page.getByRole('button',{name:'Create a sample résumé'}).click();
+ await page.locator('#cards .resume-card').waitFor();
+ assert.equal(await page.locator('#cards .resume-card').count(),1,'Replay must not stack resumes');
+ const pending=page.waitForEvent('download');
+ await page.locator('#cards .resume-download').click();
+ const download=await pending;
+ assert.equal(download.suggestedFilename(),'alex-morgan-synthetic-resume.html');
+ const saved=await download.path();
+ const html=fs.readFileSync(saved,'utf8');
+ assert.match(html,/Alex Morgan/);assert.match(html,/Synthetic Jarvis demo document/);
+});
+
+test('plays the resume hand-off on both laptop and phone screens',async()=>{
+ await page.locator('[data-screen="phone"]').click();
+ assert.equal(await page.locator('[data-screen="phone"]').getAttribute('aria-pressed'),'true');
+ await page.locator('#device-run').click();
+ await page.locator('#device-resume').waitFor({state:'visible',timeout:9000});
+ assert.equal(await page.locator('#device-resume').count(),1);
+ await page.screenshot({path:path.join(art,'demo-phone-resume.png'),fullPage:true});
+ await page.locator('[data-screen="laptop"]').click();
+ assert.equal(await page.locator('#device-resume').isVisible(),false,'Changing screens resets the illustration');
+ await page.locator('#device-run').click();
+ await page.locator('#device-resume').waitFor({state:'visible',timeout:9000});
+ await page.screenshot({path:path.join(art,'demo-laptop-resume.png'),fullPage:true});
+ const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
+ assert.ok(overflow<=1,`Layout overflows by ${overflow}px`);
 });
 
 test('sensitive integrations remain disabled',async()=>{

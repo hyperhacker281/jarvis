@@ -9,6 +9,8 @@ This branch presents Jarvis's interface and product patterns without connecting 
 - In-browser timers and local browser storage
 - Generated cover art and a tiny generated audio sample
 - Optional text-to-speech supplied by the visitor's browser
+- An interactive laptop/phone hand-off for **create resume for this job**
+- A role-matched résumé with a real, locally generated HTML download
 
 ## What is deliberately absent
 

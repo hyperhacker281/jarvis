@@ -17,6 +17,7 @@ Open the hosted demo and try:
 - **Morning briefing** — a sample briefing and schedule cards
 - **Play example audio** — a generated audio file and example cover
 - **Timer demo** — a locally running browser timer
+- **Create a sample résumé** — generate a role-matched, downloadable HTML résumé from a synthetic profile; choose **Laptop** or **Phone** in the device walkthrough to replay the hand-off
 - **Ask for a private integration** — the privacy boundary in action
 - **Tap the reactor** — a guided morning example
 - **The information button** — the demo’s data-flow and privacy boundaries
@@ -191,7 +192,12 @@ The browser tests cover:
 2. Typed health-question handling and local cards
 3. Local briefing and timer behavior
 4. Generated audio/example cover rendering
-5. Sensitive-integration isolation
+5. Repeat-click replacement rather than duplicate response cards
+6. Synthetic résumé generation and a real HTML download
+7. Laptop and phone résumé walkthroughs
+8. Sensitive-integration isolation
+
+The résumé command formats fixed sample data into an editable document; it does not use a model or claim a live job-site integration. Open the downloaded HTML file and use browser **Print → Save as PDF** when needed.
 
 They also monitor browser errors and disallow unsolicited external requests. On CI, Playwright’s Linux dependencies have an explicit installation step. See `.github/workflows/demo.yml`.
 

@@ -268,7 +268,7 @@ dialog::backdrop{background:rgba(2,5,10,.7);backdrop-filter:blur(5px)}
   *{animation-duration:.001ms!important;transition-duration:.001ms!important}
   html{scroll-behavior:auto}
 }
-</style></head><body>
+</style><link rel="stylesheet" href="/static/demo-devices.css"></head><body>
 <div id="login" class="hide">
   <h1 style="text-align:center;letter-spacing:.4em;color:var(--cy);font-weight:500">JARVIS</h1>
   <input id="lu" placeholder="Username" autocomplete="username"><input id="lp" type="password" placeholder="Password" autocomplete="current-password">
@@ -325,7 +325,7 @@ dialog::backdrop{background:rgba(2,5,10,.7);backdrop-filter:blur(5px)}
 
       <section class="workspace">
         <aside class="panel">
-          <div class="panel-head"><h2>Try a command</h2><span class="hint">6 examples</span></div>
+          <div class="panel-head"><h2>Try a command</h2><span class="hint">7 examples</span></div>
           <div class="commands-body">
             <p>Each answer is deterministic and generated in this tab. Pick one to see how the production client renders a response.</p>
             <div class="cmd-list">
@@ -334,6 +334,7 @@ dialog::backdrop{background:rgba(2,5,10,.7);backdrop-filter:blur(5px)}
               <button class="cmd" data-command="good morning"><span class="k"></span>Morning briefing</button>
               <button class="cmd" data-command="play a sample song"><span class="k"></span>Play example audio</button>
               <button class="cmd" data-command="set a timer for 15 seconds"><span class="k"></span>Timer demo</button>
+              <button class="cmd" data-command="create resume for this job"><span class="k"></span>Create a sample résumé</button>
               <button class="cmd" data-command="read my email"><span class="k"></span>Ask for a private integration</button>
             </div>
             <div class="privacy"><b>Privacy boundary.</b> No microphone capture, hosted model, account, vault entry, device action or external request is available in this build.</div>
@@ -344,6 +345,41 @@ dialog::backdrop{background:rgba(2,5,10,.7);backdrop-filter:blur(5px)}
           <div class="panel-head"><h2>Response</h2><span class="live"><i></i> Synthetic data</span></div>
           <div id="cards" aria-live="polite"></div>
         </section>
+      </section>
+
+      <section class="device-demo" id="device-demo" aria-labelledby="device-title">
+        <div class="device-demo-copy">
+          <span class="device-kicker">One request. Two screens.</span>
+          <h2 id="device-title">“Create résumé for this job.”</h2>
+          <p>Ask on the phone or laptop. Jarvis turns the synthetic profile and example role into a focused résumé you can inspect and download.</p>
+          <div class="device-tabs" role="group" aria-label="Choose a screen">
+            <button type="button" class="is-active" data-screen="laptop" aria-pressed="true">Laptop</button>
+            <button type="button" data-screen="phone" aria-pressed="false">Phone</button>
+          </div>
+          <button type="button" class="device-run" id="device-run">Run on laptop <span aria-hidden="true">▶</span></button>
+          <p class="device-footnote">A local template demonstrates the document workflow. It does not call a model, read your career history or apply to a job.</p>
+        </div>
+        <div class="device-stage" id="device-stage">
+          <div class="demo-device" id="demo-device">
+            <div class="device-topbar"><span>Jarvis</span><span class="device-private">Local demo</span></div>
+            <div class="device-conversation">
+              <div class="job-snippet"><span>Example role</span><strong>Senior Frontend Engineer</strong><small>Example Product Studio · remote</small></div>
+              <p class="ask-bubble">Create résumé for this job.</p>
+              <ol class="device-steps" id="device-steps">
+                <li><span>Profile</span><strong>Read synthetic experience</strong></li>
+                <li><span>Role match</span><strong>Find five relevant skills</strong></li>
+                <li><span>Document</span><strong>Build an editable résumé</strong></li>
+              </ol>
+            </div>
+            <div class="device-resume" id="device-resume" hidden>
+              <div class="resume-ready"><span>Résumé ready</span><strong>Alex Morgan</strong><small>Tailored to the synthetic role · 1 page</small></div>
+              <div class="resume-skills"><span>React</span><span>TypeScript</span><span>Accessibility</span><span>Playwright</span></div>
+              <button type="button" id="device-download">Download résumé HTML <span aria-hidden="true">↓</span></button>
+            </div>
+            <div class="device-homebar" aria-hidden="true"></div>
+          </div>
+          <div class="device-base" aria-hidden="true"></div>
+        </div>
       </section>
     </main>
 
@@ -374,4 +410,5 @@ dialog::backdrop{background:rgba(2,5,10,.7);backdrop-filter:blur(5px)}
 <script src="/static/demo-adapter.js"></script>
 <script src="/static/jarvis.js"></script>
 <script src="/static/demo-bindings.js"></script>
+<script src="/static/demo-devices.js"></script>
 </body></html>

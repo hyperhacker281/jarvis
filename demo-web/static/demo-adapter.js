@@ -18,6 +18,37 @@
   function answer(text) {
     const q = text.toLowerCase().trim();
     const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+  const RESUME = {
+    candidate: 'Alex Morgan',
+    role: 'Senior Frontend Engineer',
+    company: 'Example Product Studio',
+    email: 'alex.morgan@example.org',
+    location: 'Example city · open to remote',
+    summary: 'Frontend engineer with six years of experience turning complex product workflows into accessible, responsive interfaces. Comfortable owning design systems, browser APIs and measurable performance improvements across React and TypeScript applications.',
+    roleKeywords: ['React', 'TypeScript', 'accessibility', 'performance', 'testing'],
+    skills: ['React', 'TypeScript', 'WebSocket protocols', 'WebCrypto', 'Playwright', 'Design systems', 'WCAG accessibility'],
+    experience: [
+      { role: 'Senior Frontend Engineer', company: 'Example Interfaces', dates: '2023 — present', bullets: [
+        'Led a shared component system used by four product teams, reducing duplicated interface code by 38% in the sample case study.',
+        'Improved interaction latency by 31% through rendering profiling and explicit state ownership, then protected the work with browser tests.'
+      ] },
+      { role: 'Frontend Engineer', company: 'Sample Applications', dates: '2020 — 2023', bullets: [
+        'Built responsive, keyboard-accessible dashboards for high-volume operational workflows.',
+        'Introduced deterministic fixtures and Playwright smoke checks across the core customer journey.'
+      ] }
+    ],
+    projects: ['Offline-first service console · local speech UI and live system-health cards', 'Cross-device clipboard · browser vault and four-device sync interactions'],
+    match: 'Mapped 5 job requirements to concrete examples. No employment claim or reference check is implied.'
+  };
+  window.JarvisDemoResume = RESUME;
+    if (/resume|résumé|\bcv\b|cover letter|job application/.test(q)) {
+      return {...base, say:'Created a sample résumé for the example role. The fictitious profile, role match and download are generated in this tab—no model or job site is contacted.',
+        cards:[{type:'list',title:'Resume workflow',items:[
+          {title:'1 · Read the profile',sub:'Synthetic experience, projects and skills'},
+          {title:'2 · Match the role',sub:'Five example requirements mapped to evidence'},
+          {title:'3 · Produce a document',sub:'Editable HTML that can be printed to PDF'}
+        ]},{type:'resume',resume:RESUME}], resume:RESUME};
+    }
     if (/help|what can you|features|capabilities/.test(q)) {
       return {...base, say:'This is an isolated demonstration of Jarvis’s conversation and integration patterns. Choose a suggested command or try a timer.',
         cards:[{type:'help',groups:{
@@ -27,6 +58,8 @@
           'System awareness':[
             {help:'Structured service-health cards',example:'server health'},
             {help:'Timers that run only in this tab',example:'set a timer for 15 seconds'}],
+          'Documents':[
+            {help:'An editable résumé built from fictitious profile and job data',example:'create resume for this job'}],
           'Media':[
             {help:'A generated audio sample with a local player',example:'play a sample song'},
             {help:'A synthetic listening history',example:'what did I listen to'}],
@@ -55,7 +88,7 @@
     if (/call|contact|mail|message|vault|password|device|location|translate/.test(q)) {
       return {...base,say:'Real accounts, devices, messages, locations and credentials are intentionally excluded from this public demo. The source branch documents those integrations without connecting them.'};
     }
-    return {...base,say:'This isolated demo does not execute real commands or call a model. Try “help”, “server status”, “good morning”, “play a sample song”, or “set a timer for 15 seconds”.'};
+    return {...base,say:'This isolated demo does not execute real commands or call a model. Try “help”, “create resume for this job”, “server status”, “good morning”, “play a sample song”, or “set a timer for 15 seconds”.'};
   }
   window.fetch = async (input, options = {}) => {
     const path=typeof input==='string'?input:input.url;
