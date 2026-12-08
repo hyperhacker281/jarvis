@@ -4,7 +4,7 @@
 
 Jarvis combines a FastAPI “brain,” a local speech service, optional model-provider routing, and Android/Windows clients. This portfolio release separates the real application architecture from a safe browser presentation that anyone can explore without credentials.
 
-[Try the interactive demo](https://jarvis-demo.vercel.app) · [Run locally](#run-the-minimal-application-stack) · [Privacy and security](#privacy-and-security)
+[Try the interactive demo](https://jarvis-demo-git-demo-hypers-projects-e55131ba.vercel.app) · [Run locally](#run-the-minimal-application-stack) · [Privacy and security](#privacy-and-security)
 
 ![Jarvis reactor and guided feature walkthrough](docs/demo-preview.png)
 
@@ -208,6 +208,6 @@ The Compose file is validated against `.env.example`. No physical device, privat
 
 ## Product links
 
-- [Interactive synthetic demo](https://jarvis-demo.vercel.app)
+- [Interactive synthetic demo](https://jarvis-demo-git-demo-hypers-projects-e55131ba.vercel.app)
 - [Native architecture notes](docs/NATIVE.md)
 - [Browser verification workflow](.github/workflows/demo.yml)
