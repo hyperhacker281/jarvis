@@ -1,0 +1,12 @@
+{
+  "name": "jarvis-portfolio-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Audience-safe browser checks for the synthetic Jarvis portfolio demo.",
+  "scripts": {
+    "test": "node --test tests/demo.test.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.65.2"
+  }
+}

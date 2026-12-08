@@ -1,0 +1,19 @@
+{
+  "version": 2,
+  "builds": [
+    { "src": "demo-web/**", "use": "@vercel/static" }
+  ],
+  "routes": [
+    { "src": "/api/stream/(.*)", "dest": "/demo-web/static/audio/synthetic-signal.wav" },
+    { "src": "/api/cover/(.*)", "dest": "/demo-web/static/example-cover.svg" },
+    { "src": "/static/(.*)", "dest": "/demo-web/static/$1" },
+    { "src": "/api/(.*)", "dest": "/demo-web/mock/default.json" },
+    { "src": "/(.*)", "dest": "/demo-web/index.html" }
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "main": false,
+      "demo": true
+    }
+  }
+}
